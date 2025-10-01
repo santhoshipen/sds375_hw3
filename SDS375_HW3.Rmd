@@ -1,0 +1,150 @@
+---
+title: "Should We Redesign the Website?"
+output: pdf_document
+date: "2025-09-30"
+---
+
+```{r setup, include=FALSE, message=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+# 1. Introduction 
+
+A company that makes web-based product sales is considering making a major redesign to its website in order to improve sales. However, the executives do not want to invest full resources and time into the redesign. They want to ensure that the redesign is only implemented if it leads to greater sales. Therefore, instead of commiting to a full redesign, they are choosing to look at previous historical data to determine whether the new design impacted customer sales. Based on this, they finance people in the company would be willing to do a full redesign if the data showed that there was at least an average increase in sales of at least $1.80 per customer.
+
+# 2. Data  
+
+```{r message = FALSE}
+
+# Loading in the libraries 
+library(ggplot2)
+library(dplyr)
+library(colorfindr)
+
+# Loading in the dataset
+data <- read.csv("homework3_data.csv")
+```
+
+# 3. Graphs 
+
+```{r echo=TRUE, results='hide'}
+# Color palette for the graphs 
+photo <- get_colors('klook.png')
+cols <- make_palette(photo[1:100,])
+```
+
+```{r}
+# Graph of the average items bought by customers 
+items_data <- data %>%
+  group_by(design) %>%
+  summarise(mean = mean(items)) %>%
+  mutate(design = factor(design, levels = c(0,1),
+                         labels = c("Old", "New")))
+
+ggplot(items_data, aes(x = design, y = mean, fill = design)) +
+  geom_bar(stat = "identity", color = 'black') +
+  labs(title = "Average Items Bought by Customers",
+       x = "Design", 
+       y = "Mean of Items",
+       fill = "Website Design") +
+  scale_fill_manual(values = c("Old" = "#4959C9", "New" = "#DB6E3D")) +
+  theme_minimal()
+```
+
+```{r}
+# Graph of sales distribution by website design 
+sales_data <- data
+sales_data$design <- factor(sales_data$design, levels = c(0,1), labels = c("Old","New"))
+
+ggplot(sales_data, aes(x = design, y = sales, fill = design)) +
+  geom_boxplot() +
+  labs(title = "Sales Distribution by Website Design",
+       x = "Design", 
+       y = "Sales ($)",
+       fill = "Website Design") + scale_fill_manual(values = c("Old" = "#4959C9", "New" = "#DB6E3D")) + 
+  theme_minimal()
+```
+
+```{r}
+# Graph of nps by design 
+nps_data <- sales_data %>% group_by(design) %>% summarise(mean = mean(nps))
+
+ggplot(nps_data, aes(x = design, y = mean, fill = design)) +
+  geom_bar(stat = "identity", color = 'black') +
+  labs(title = "Average NPS Distribution by Design",
+       x = "Design", 
+       y = "Mean of NPS",
+       fill = "Website Design") +
+  scale_fill_manual(values = c("Old" = "#4959C9", "New" = "#DB6E3D")) +
+  theme_minimal()
+```
+
+# 4. Analysis 
+
+```{r}
+# Mean of sales 
+data_1 <- filter(data, design == 1)
+sales_1 <- mean(data_1$sales)
+sales_1
+
+data_0 <- filter(data, design == 0)
+sales_0 <- mean(data_0$sales)
+sales_0
+```
+
+```{r}
+# Mean of items
+data_1 <- filter(data, design == 1)
+items_1 <- mean(data_1$items)
+items_1
+
+data_0 <- filter(data, design == 0)
+items_0 <- mean(data_0$items)
+items_0
+```
+
+```{r}
+# Mean of NPS
+data_1 <- filter(data, design == 1)
+nps_1 <- mean(data_1$nps)
+nps_1
+
+data_0 <- filter(data, design == 0)
+nps_0 <- mean(data_0$nps)
+nps_0
+```
+
+
+```{r}
+t.test(data$sales[data$design == 1], data$sales[data$design == 0])   
+```
+
+# 5. Results 
+
+The graphical representations of the graphs clearly show that the new website design has an impact on the customers. The sales, average items bought and the nps (the score for how likely the customer is likely to recommend the website) are higher for the redesign. This is corroborated by the statistics as well. 
+
+For the new design, the average amount of sales was around $35.51 whereas the average amount of sales for the old design was around $31.85, showing approximaely a $3.67 difference. 
+
+For the new design, the average number of items bought by customers is around 4, whereas the average number of items bought from the old website was around 3, showing that the new website had customers buying more items on average.
+
+For the new design, the average net promoter score (nps) was around 6, whereas the average net promoter score (nps) was around 5 for the old design, meaning that the customers are more likely to recommend the new website. 
+
+**How much will sales increase/decrease if the redesign is done?**
+
+The average sales per customer were $31.85 under the old design and $35.51 under the new design, an observed increase of $3.67.
+
+**Will the redesign lead to an average increase in sales of at least $1.80 per customer?**
+
+To answer this question, I conducted a t-test and produced an confidence interval. The 95% confidence interval for this increase is [$2.78, $4.55], and the p-value is < 0.001, indicating the difference is highly statistically significant. Because the entire confidence interval is above the company’s threshold of $1.80, we conclude that the redesign increases sales by at least $1.80 per customer.
+
+# 6. Recommendation 
+
+**Should they commit to redesigning the web site based on the criteria for success that they laid out?**
+
+Yes, the company should commit to redesigning the web site. The redesign increases sales by roughly $3.67 per customer, with the lowest plausible increase (95% CI) still above the $1.80 threshold. The graphs and the statistics convey the impact that the new website has had on customers, particularly their sales.Therefore, the company should proceed with the full redesign, as it comfortably meets the stated success criteria.
+
+
+# 7. Alternative Statement 
+
+An alternative statement is that the redesign does not lead to an average increase in sales of at least $1.80 per customer, and that the observed differences could be due to random chance or other external factors. While our analysis strongly suggests a positive effect of the redesign, it is important to note that this study relies on historical observational data rather than a randomized A/B test. As a result, we cannot fully rule out the possibility that other variables (such as seasonality, promotions, or customer demographics) may have contributed to the observed increase in sales and NPS. However, given the statistical evidence and the fact that the entire confidence interval lies above the $1.80 threshold, the recommendation to proceed with the redesign remains well supported.
